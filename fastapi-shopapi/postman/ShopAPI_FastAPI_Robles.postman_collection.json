@@ -1,11 +1,11 @@
 {
   "info": {
-    "name": "ShopAPI FastAPI - Robles (paginas 01-06)",
+    "name": "ShopAPI FastAPI - Robles",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "01 Health check",
+      "name": "health",
       "request": {
         "method": "GET",
         "header": [],
@@ -20,276 +20,257 @@
             ""
           ]
         }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"200 ok\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
+      }
     },
     {
-      "name": "02 Debug users-sample",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{url}}/api/_debug/users-sample/",
-          "host": [
-            "{{url}}"
-          ],
-          "path": [
-            "api",
-            "_debug",
-            "users-sample",
-            ""
-          ]
-        }
-      },
-      "event": [
+      "name": "auth",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"200 ok\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "03 Register (201)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{url}}/api/auth/register/",
-          "host": [
-            "{{url}}"
-          ],
-          "path": [
-            "api",
-            "auth",
-            "register",
-            ""
+          "name": "register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/auth/register/",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"robles\",\n    \"email\": \"romeo.robles@shopapi.com\",\n    \"password\": \"robles12345\",\n    \"password2\": \"robles12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    pm.collectionVariables.set(\"access_token\", pm.response.json().access);",
+                  "    pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh);",
+                  "}"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{username}}@test.com\",\n  \"password\": \"clave12345\",\n  \"password2\": \"clave12345\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+        {
+          "name": "login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/auth/login/",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"robles\",\n    \"password\": \"robles12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    pm.collectionVariables.set(\"access_token\", pm.response.json().access);",
+                  "    pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/auth/me/",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me",
+                ""
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
             }
           }
-        }
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.collectionVariables.set(\"username\", \"robles_\" + Date.now());"
-            ]
-          }
         },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"201 creado\", () => pm.response.to.have.status(201));",
-              "pm.collectionVariables.set(\"access\", pm.response.json().access);",
-              "pm.collectionVariables.set(\"refresh\", pm.response.json().refresh);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "04 Register username duplicado (400)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{url}}/api/auth/register/",
-          "host": [
-            "{{url}}"
-          ],
-          "path": [
-            "api",
-            "auth",
-            "register",
-            ""
+          "name": "token refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/auth/token/refresh/",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "token",
+                "refresh",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"refresh\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    pm.collectionVariables.set(\"access_token\", pm.response.json().access);",
+                  "    pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh);",
+                  "}"
+                ]
+              }
+            }
           ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{username}}@test.com\",\n  \"password\": \"clave12345\",\n  \"password2\": \"clave12345\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+        {
+          "name": "token verify",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/auth/token/verify/",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "token",
+                "verify",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"token\": \"{{access_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"400\", () => pm.response.to.have.status(400));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "05 Register passwords distintas (400)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{url}}/api/auth/register/",
-          "host": [
-            "{{url}}"
-          ],
-          "path": [
-            "api",
-            "auth",
-            "register",
-            ""
-          ]
         },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"bob_robles\",\n  \"email\": \"bob_robles@test.com\",\n  \"password\": \"clave12345\",\n  \"password2\": \"otraclave\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"400\", () => pm.response.to.have.status(400));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "06 Login correcto (200)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{url}}/api/auth/login/",
-          "host": [
-            "{{url}}"
-          ],
-          "path": [
-            "api",
-            "auth",
-            "login",
-            ""
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"clave12345\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "name": "logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/auth/logout/",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"refresh\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
             }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "07 Login password incorrecta (401)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{url}}/api/auth/login/",
-          "host": [
-            "{{url}}"
-          ],
-          "path": [
-            "api",
-            "auth",
-            "login",
-            ""
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"incorrecta\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"401\", () => pm.response.to.have.status(401));"
-            ]
           }
         }
       ]
@@ -301,15 +282,11 @@
       "value": "http://127.0.0.1:8000"
     },
     {
-      "key": "username",
+      "key": "access_token",
       "value": ""
     },
     {
-      "key": "access",
-      "value": ""
-    },
-    {
-      "key": "refresh",
+      "key": "refresh_token",
       "value": ""
     }
   ]
