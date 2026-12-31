@@ -6,10 +6,12 @@ dominio."""
 
 from app.application.use_cases.categories.dtos import CategoryView
 from app.application.use_cases.products.dtos import ProductView
+from app.domain.entities.order import Order
 from app.domain.entities.product import Product
 from app.domain.entities.user import User
 from app.infrastructure.config import settings
 from app.presentation.api.schemas.categories import CategoryOut
+from app.presentation.api.schemas.orders import OrderItemOut, OrderOut
 from app.presentation.api.schemas.products import ProductOut, ProductSummaryOut
 
 
@@ -71,4 +73,26 @@ def product_view_to_out(view: ProductView) -> ProductOut:
         image_url=build_media_url(p.image),
         created_at=p.created_at,
         updated_at=p.updated_at,
+    )
+
+
+def order_to_out(order: Order) -> OrderOut:
+    return OrderOut(
+        id=order.id,
+        username=order.user.username if order.user else "",
+        status=order.status,
+        total=order.total,
+        num_items=order.num_items,
+        items=[
+            OrderItemOut(
+                id=item.id,
+                product=product_to_summary_out(item.product) if item.product else None,
+                quantity=item.quantity,
+                unit_price=item.unit_price,
+                subtotal=item.subtotal,
+            )
+            for item in order.items
+        ],
+        created_at=order.created_at,
+        updated_at=order.updated_at,
     )
