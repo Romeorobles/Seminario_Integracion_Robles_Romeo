@@ -53,12 +53,14 @@ def db_session() -> Session:
 
 
 @pytest.fixture()
-def staff_client(client: TestClient, db_session: Session):
-    """Registra un usuario, lo promueve a staff directamente en la BD y
-    devuelve el TestClient con el header Authorization ya puesto."""
+def staff_client(db_session: Session):
+    """TestClient INDEPENDIENTE (no comparte instancia con el fixture
+    `client`) autenticado como un usuario promovido a staff directamente en
+    la BD."""
     from app.infrastructure.db.models import UserModel
 
-    register = client.post(
+    admin = TestClient(app)
+    register = admin.post(
         "/api/auth/register/",
         json={
             "username": "admin",
@@ -73,7 +75,7 @@ def staff_client(client: TestClient, db_session: Session):
     model.is_staff = True
     db_session.commit()
 
-    login = client.post("/api/auth/login/", json={"username": "admin", "password": "clave12345"})
+    login = admin.post("/api/auth/login/", json={"username": "admin", "password": "clave12345"})
     access = login.json()["access"]
-    client.headers.update({"Authorization": f"Bearer {access}"})
-    return client
+    admin.headers.update({"Authorization": f"Bearer {access}"})
+    return admin

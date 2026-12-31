@@ -150,3 +150,84 @@ def test_pedido_con_dos_productos_y_borrado(staff_client, client):
 
     assert cliente.delete(f"/api/orders/{orden['id']}/").status_code == 204
     assert cliente.get(f"/api/orders/{orden['id']}/").status_code == 404
+
+
+def test_staff_ve_todas_las_ordenes_cliente_solo_las_suyas(staff_client, client):
+    producto = _crear_producto(staff_client)
+    cliente = _cliente(client)
+    cliente.post("/api/orders/")
+    cliente.post("/api/orders/")
+
+    respuesta_staff = staff_client.get("/api/orders/")
+    assert respuesta_staff.json()["count"] >= 2
+
+    respuesta_cliente = cliente.get("/api/orders/")
+    assert respuesta_cliente.json()["count"] == 2
+
+
+def test_update_status_solo_staff(staff_client, client):
+    producto = _crear_producto(staff_client)
+    cliente = _cliente(client)
+    orden = cliente.post("/api/orders/").json()
+
+    rechazado = cliente.post(f"/api/orders/{orden['id']}/update-status/", json={"status": "shipped"})
+    assert rechazado.status_code == 403
+
+    aceptado = staff_client.post(f"/api/orders/{orden['id']}/update-status/", json={"status": "shipped"})
+    assert aceptado.status_code == 200
+    assert aceptado.json()["status"] == "shipped"
+
+
+def test_update_status_invalido(staff_client, client):
+    producto = _crear_producto(staff_client)
+    cliente = _cliente(client)
+    orden = cliente.post("/api/orders/").json()
+    response = staff_client.post(f"/api/orders/{orden['id']}/update-status/", json={"status": "no-existe"})
+    assert response.status_code == 400
+    assert "error" in response.json()
+
+
+def test_order_stats_solo_staff(staff_client, client):
+    cliente = _cliente(client)
+    rechazado = cliente.get("/api/orders/stats/")
+    assert rechazado.status_code == 403
+
+    aceptado = staff_client.get("/api/orders/stats/")
+    assert aceptado.status_code == 200
+    assert "by_status" in aceptado.json()
+
+
+def test_listado_filtra_por_estado_pagina_y_no_mezcla_clientes(staff_client, client):
+    producto = _crear_producto(staff_client)
+    staff_client.post("/api/orders/")
+    cliente = _cliente(client)
+    confirmada = cliente.post("/api/orders/").json()
+    cliente.post(
+        f"/api/orders/{confirmada['id']}/add-item/", json={"product_id": producto["id"], "quantity": 1}
+    )
+    cliente.post(f"/api/orders/{confirmada['id']}/confirm/")
+    cliente.post("/api/orders/")
+
+    filtradas = cliente.get("/api/orders/", params={"status": "confirmed"}).json()
+    assert [o["id"] for o in filtradas["results"]] == [confirmada["id"]]
+
+    forzado = cliente.get("/api/orders/", params={"user_id": 1, "page_size": 1}).json()
+    assert forzado["count"] == 2
+    assert len(forzado["results"]) == 1
+    assert forzado["next"] is not None
+    assert {o["username"] for o in forzado["results"]} == {"cliente"}
+
+
+def test_order_stats_suma_ingresos_y_agrupa_por_estado(staff_client, client):
+    producto = _crear_producto(staff_client, price="15.00")
+    cliente = _cliente(client)
+    orden = cliente.post("/api/orders/").json()
+    cliente.post(f"/api/orders/{orden['id']}/add-item/", json={"product_id": producto["id"], "quantity": 2})
+    cliente.post(f"/api/orders/{orden['id']}/confirm/")
+    cliente.post("/api/orders/")
+
+    stats = staff_client.get("/api/orders/stats/").json()
+    assert stats["total_orders"] == 2
+    assert stats["total_revenue"] == 30.0
+    assert stats["by_status"]["confirmed"] == 1
+    assert stats["by_status"]["pending"] == 1

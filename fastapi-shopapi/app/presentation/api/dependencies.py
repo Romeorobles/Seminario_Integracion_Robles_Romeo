@@ -30,6 +30,9 @@ from app.application.use_cases.orders.confirm_order import ConfirmOrderUseCase
 from app.application.use_cases.orders.create_order import CreateOrderUseCase
 from app.application.use_cases.orders.delete_order import DeleteOrderUseCase
 from app.application.use_cases.orders.get_order import GetOrderUseCase
+from app.application.use_cases.orders.get_order_stats import GetOrderStatsUseCase
+from app.application.use_cases.orders.list_orders import ListOrdersUseCase
+from app.application.use_cases.orders.update_order_status import UpdateOrderStatusUseCase
 from app.application.use_cases.products.create_product import CreateProductUseCase
 from app.application.use_cases.products.delete_product import DeleteProductUseCase
 from app.application.use_cases.products.get_product import GetProductUseCase
@@ -331,6 +334,24 @@ def get_confirm_order_use_case(
     orders: OrderRepository = Depends(get_order_repository),
 ) -> ConfirmOrderUseCase:
     return ConfirmOrderUseCase(orders)
+
+
+def get_list_orders_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> ListOrdersUseCase:
+    return ListOrdersUseCase(orders)
+
+
+def get_order_stats_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> GetOrderStatsUseCase:
+    return GetOrderStatsUseCase(orders)
+
+
+def get_update_order_status_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> UpdateOrderStatusUseCase:
+    return UpdateOrderStatusUseCase(orders)
 
 
 # ── Dependencias de autenticación/autorización HTTP ────────────────────────
