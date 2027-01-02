@@ -44,6 +44,9 @@ from app.application.use_cases.products.list_products import (
 from app.application.use_cases.products.replace_product import ReplaceProductUseCase
 from app.application.use_cases.products.restock_product import RestockProductUseCase
 from app.application.use_cases.products.update_product import UpdateProductUseCase
+from app.application.use_cases.users.change_password import ChangePasswordUseCase
+from app.application.use_cases.users.get_profile import GetProfileUseCase
+from app.application.use_cases.users.update_profile import UpdateProfileUseCase
 from app.domain.entities.user import User
 from app.domain.exceptions import PermissionDeniedError
 from app.domain.repositories.category_repository import CategoryRepository
@@ -352,6 +355,27 @@ def get_update_order_status_use_case(
     orders: OrderRepository = Depends(get_order_repository),
 ) -> UpdateOrderStatusUseCase:
     return UpdateOrderStatusUseCase(orders)
+
+
+def get_profile_use_case(
+    orders: OrderRepository = Depends(get_order_repository),
+) -> GetProfileUseCase:
+    return GetProfileUseCase(orders)
+
+
+def get_update_profile_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    orders: OrderRepository = Depends(get_order_repository),
+    images: ImageStorage = Depends(get_image_storage),
+) -> UpdateProfileUseCase:
+    return UpdateProfileUseCase(users, orders, images)
+
+
+def get_change_password_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    hasher: PasswordHasher = Depends(get_password_hasher),
+) -> ChangePasswordUseCase:
+    return ChangePasswordUseCase(users, hasher)
 
 
 # ── Dependencias de autenticación/autorización HTTP ────────────────────────
